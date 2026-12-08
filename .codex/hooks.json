@@ -1,0 +1,31 @@
+{
+  "description": "Project safety checks and lint after source edits.",
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/pre_tool_guard.py\"",
+            "timeout": 5,
+            "statusMessage": "Checking project safety rules"
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "Bash|apply_patch",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python3 \"$(git rev-parse --show-toplevel)/.codex/hooks/post_edit_lint.py\"",
+            "timeout": 120,
+            "statusMessage": "Linting changed source files"
+          }
+        ]
+      }
+    ]
+  }
+}

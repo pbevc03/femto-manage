@@ -24,7 +24,8 @@ public class SummarySharingService {
         this.summaries=summaries; this.grants=grants; this.users=users; this.journal=journal;
     }
     public record Mentor(UUID id,String email) {}
-    public record Snapshot(LocalDate date,List<DailyJournalService.CategoryTotal> totals,String comment) {}
+    public record SharedCategoryTotal(UUID categoryId, String code, String name, long minutes) {}
+    public record Snapshot(LocalDate date,List<SharedCategoryTotal> totals,String comment) {}
     public record Pending(UUID id,UUID owner,UUID mentorId,ZoneId zone,Snapshot snapshot,String version,Instant expiresAt) {}
     public record Share(UUID id,UUID summaryId,LocalDate date,Mentor mentor,Instant createdAt,Instant revokedAt) {}
     public List<Mentor> mentors() { return users.findByRoleOrderByEmail(User.Role.MENTOR).stream().map(u -> new Mentor(u.getId(),u.getEmail())).toList(); }
@@ -35,15 +36,19 @@ public class SummarySharingService {
     private String version(DailyJournalService.Day day) {
         try {
             var canonical=Map.of("activities",day.activities().stream().sorted(Comparator.comparing(a -> a.id().toString())).toList(),
-                    "totals",day.totals().stream().sorted(Comparator.comparing(t -> t.categoryId().toString())).toList());
+                    "totals",sharedTotals(day).stream().sorted(Comparator.comparing(t -> t.categoryId().toString())).toList());
             return HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(json.writeValueAsString(canonical).getBytes(StandardCharsets.UTF_8)));
         } catch(Exception exception) { throw new IllegalStateException("Izračun različice povzetka ni uspel.",exception); }
+    }
+    private List<SharedCategoryTotal> sharedTotals(DailyJournalService.Day day) {
+        return day.totals().stream().map(total -> new SharedCategoryTotal(
+                total.categoryId(), total.code(), total.name(), total.minutes())).toList();
     }
     @Transactional(readOnly=true,isolation=Isolation.REPEATABLE_READ)
     public Pending preview(UUID owner,LocalDate date,ZoneId zone,UUID mentorId,String comment) {
         mentor(mentorId);
         var day=journal.day(owner,date,zone);
-        return new Pending(UUID.randomUUID(),owner,mentorId,zone,new Snapshot(date,day.totals(),comment),version(day),Instant.now().plusSeconds(900));
+        return new Pending(UUID.randomUUID(),owner,mentorId,zone,new Snapshot(date,sharedTotals(day),comment),version(day),Instant.now().plusSeconds(900));
     }
     @Transactional(isolation=Isolation.REPEATABLE_READ)
     public Share confirm(UUID owner,Pending pending) {
@@ -80,7 +85,7 @@ public class SummarySharingService {
             if(users.findById(reader).orElseThrow().getRole()!=User.Role.MENTOR
                     || !grants.existsBySummaryIdAndMentorIdAndRevokedAtIsNull(summaryId,reader)) throw notFound();
         }
-        var type=json.getTypeFactory().constructCollectionType(List.class,DailyJournalService.CategoryTotal.class);
+        var type=json.getTypeFactory().constructCollectionType(List.class,SharedCategoryTotal.class);
         return new Snapshot(summary.date,json.readValue(summary.categoryTotals,type),summary.comment);
     }
     private ResponseStatusException notFound() { return new ResponseStatusException(HttpStatus.NOT_FOUND,"Povzetek ali dovoljenje ni dostopno."); }

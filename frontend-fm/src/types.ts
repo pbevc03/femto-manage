@@ -7,4 +7,9 @@ export type Activity = {
     description: string;
 };
 
-export type Category = [name: string, goalMinutes: number, completedMinutes: number];
+export type Category = {
+    categoryId: string;
+    name: string;
+    goalMinutes: number;
+    completedMinutes: number;
+};

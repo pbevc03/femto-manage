@@ -1,7 +1,8 @@
-import { request, type CategoryTotal } from './activities'
+import { request } from './activities'
 
 export type Mentor = { id: string; email: string }
-export type SummaryContent = { date: string; totals: CategoryTotal[]; comment: string | null }
+export type SharedCategoryTotal = { categoryId: string; code: string; name: string; minutes: number }
+export type SummaryContent = { date: string; totals: SharedCategoryTotal[]; comment: string | null }
 export type SummaryPreview = { previewId: string; mentor: Mentor; content: SummaryContent }
 export type SummaryShare = { id: string; summaryId: string; date: string; mentor: Mentor; createdAt: string; revokedAt: string | null }
 export const getMentors = () => request<Mentor[]>('summaries/mentors')

@@ -16,7 +16,7 @@ public class TextActivityDraftService {
         this.extractor=extractor; this.categories=categories; this.places=places;
     }
     public ActivityDraft draft(UUID owner, String text, LocalDate referenceDate, ZoneId zone) {
-        var active=categories.findByActiveTrueOrderByName();
+        var active=categories.findAvailableTo(owner);
         var extracted=extractor.extract(text, referenceDate, zone, active.stream().map(c -> new ActivityTextExtractor.CategoryChoice(c.code,c.name)).toList());
         Map<String,String> fields=new LinkedHashMap<>();
         String title=extracted.title();

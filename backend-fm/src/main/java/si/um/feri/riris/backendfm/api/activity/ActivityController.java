@@ -1,6 +1,4 @@
 package si.um.feri.riris.backendfm.api.activity;
-import si.um.feri.riris.backendfm.persistence.category.CategoryRepository;
-import si.um.feri.riris.backendfm.persistence.category.Category;
 import si.um.feri.riris.backendfm.persistence.activity.ActivityRepository;
 import si.um.feri.riris.backendfm.persistence.activity.Activity;
 
@@ -16,14 +14,11 @@ import java.util.*;
 @RequestMapping("/api")
 public class ActivityController {
     private final ActivityRepository activities;
-    private final CategoryRepository categories;
     private final ActivityService service;
     private final UserRepository users;
 
-    ActivityController(ActivityRepository activities, CategoryRepository categories,
-                       ActivityService service, UserRepository users) {
+    ActivityController(ActivityRepository activities, ActivityService service, UserRepository users) {
         this.activities = activities;
-        this.categories = categories;
         this.service = service;
         this.users = users;
     }
@@ -31,9 +26,6 @@ public class ActivityController {
     private UUID owner(Authentication auth) {
         return users.findByEmail(auth.getName()).orElseThrow().getId();
     }
-
-    @GetMapping("/categories")
-    List<Category> categories() { return categories.findByActiveTrueOrderByName(); }
 
     @GetMapping("/activities")
     List<Activity> day(@RequestParam LocalDate date, @RequestParam String zone, Authentication auth) {

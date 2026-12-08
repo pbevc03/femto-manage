@@ -58,7 +58,8 @@ public class ActivityService {
         if (request.startAt() != null && request.endAt() != null && !request.endAt().isAfter(request.startAt()))
             fields.put("endAt", "Konec mora biti po začetku.");
         boolean unchangedCategory = id != null && Objects.equals(activity.categoryId, request.categoryId());
-        if (request.categoryId() == null || (!unchangedCategory && categories.findById(request.categoryId()).filter(c -> c.active).isEmpty()))
+        if (request.categoryId() == null || (!unchangedCategory && categories.findById(request.categoryId())
+                .filter(category -> category.active && (category.ownerId == null || category.ownerId.equals(owner))).isEmpty()))
             fields.put("categoryId", "Izberi aktivno kategorijo.");
         boolean unchangedPlace = id != null && Objects.equals(activity.placeId, request.placeId());
         if (request.placeId() != null && places.findById(request.placeId())
