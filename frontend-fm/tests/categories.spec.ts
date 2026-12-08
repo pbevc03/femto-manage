@@ -11,7 +11,7 @@ test('manages personal categories and makes them available to activities', async
   await page.getByLabel('E-pošta').fill(email)
   await page.getByLabel('Geslo', { exact: true }).fill('long-password-123')
   await page.getByRole('button', { name: 'Prijava' }).click()
-  await page.getByRole('button', { name: 'Cilji' }).click()
+  await page.getByRole('button', { name: 'Cilji', exact: true }).click()
 
   await page.getByLabel('Ime kategorije').fill('Plezanje')
   await page.getByLabel('Dnevni cilj (minute)').fill('75')
@@ -30,7 +30,7 @@ test('manages personal categories and makes them available to activities', async
   await page.getByLabel('Kategorija').selectOption({ label: 'Plezanje v dvorani' })
   await expect(page.getByLabel('Kategorija')).not.toHaveValue('')
 
-  await page.getByRole('button', { name: 'Cilji' }).click()
+  await page.getByRole('button', { name: 'Cilji', exact: true }).click()
   page.on('dialog', dialog => dialog.accept())
   await page.getByRole('button', { name: 'Odstrani Plezanje v dvorani' }).click()
   await expect(page.getByRole('button', { name: 'Odstrani Plezanje v dvorani' })).toHaveCount(0)
