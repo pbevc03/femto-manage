@@ -8,6 +8,7 @@
 - `calendar/ActivityDetailsDialog`: pomične podrobnosti dejanske aktivnosti z nalaganjem in akcijo za urejanje; odpirajo se iz dostopnega bloka na časovnici.
 - `calendar/`: dnevna časovnica; `reflection/` upravlja zasebno refleksijo, `sharing/` pa predogled, seznam in preklic delitev. HTTP dostop je v `src/api/activities.ts` in `src/api/summaries.ts`.
 - `settings/`: zaslon nastavitev in enoten izbor teme.
+- `admin/`: skrbniški zaslon za dodelitev vloge mentorja; API dostop je v `src/api/admin.ts`.
 
 Sloge osnovnih komponent hranimo ob komponenti v datoteki `*.module.css`.
 Podatke in dejanja jim posredujemo prek props; navigacijo in stanje zaslona upravlja nadrejena komponenta.

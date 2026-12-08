@@ -1,0 +1,8 @@
+.search { align-items: flex-start; }
+.search button { align-self: flex-start; }
+.result h2 { margin-top: 0; }
+.result dl { display: grid; gap: .75rem; margin: 0 0 1rem; }
+.result dl div { display: grid; grid-template-columns: minmax(8rem, 1fr) 2fr; gap: .75rem; }
+.result dt { color: var(--muted, #666); }
+.result dd { margin: 0; overflow-wrap: anywhere; }
+.confirm { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem; }

@@ -42,4 +42,5 @@ Za delo v tem repozitoriju uporabljamo **Codex**. Odpri repozitorij v Codexu; na
 - Codexove projektne nastavitve in MCP so v `.codex/config.toml`; varnostni in samodejni lint hooki so v `.codex/hooks.json` ter `.codex/hooks/`.
 - Uporabniške zgodbe so v `docs/05-uporabniske-zgodbe.md`, arhitekturne odločitve v `docs/adr/`, funkcionalne specifikacije pa v `docs/specs/`.
 - Za US-16 glej `docs/specs/001-lastne-kategorije-in-cilji/` (`spec.md`, `plan.md`, `tasks.md`); načrt je pregledan in potrjen.
+- Za US-14 glej `docs/specs/002-dodelitev-vloge-mentorja/` (`spec.md`, `plan.md`, `tasks.md`); ta dopolnitev doda skrbniški uporabniški tok nad obstoječim API-jem.
 - GitHub MCP za issue-je in PR-je uporablja uradni lokalni Docker strežnik, nastavljen v `.codex/config.toml`. V Codexu zaupaj repozitoriju in preveri strežnik z `/mcp`. Ob prvi uporabi orodja strežnik sproži GitHub OAuth prijavo; po potrditvi preveri, da se orodja prikažejo. OAuth žeton se hrani samo v pomnilniku strežnika; skrivnosti ne vpisuj v repozitorij.
