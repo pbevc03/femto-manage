@@ -1,9 +1,28 @@
 # Navodila za delo v FemtoManage
 
+## Projekt, zagon in preverjanje
+
+- FemtoManage je aplikacija za beleženje aktivnosti: React/TypeScript frontend je v `frontend-fm/`, Java 21/Spring Boot backend v `backend-fm/`, dokumentacija, uporabniške zgodbe in ADR-ji pa v `docs/`.
+- Pred spremembo preberi korenski `README.md`, relevantno uporabniško zgodbo v `docs/05-uporabniske-zgodbe.md`, povezane dokumente v `docs/` ter `docs/adr/README.md` in relevantne ADR-je. Kodo in lokalni `README.md` preglej v vseh plasteh, ki jih spreminjaš.
+- Lokalna namestitev: ustvari `.env` iz `.env.example`, nato v `frontend-fm/` zaženi `npm ci`. Backend uporablja Maven Wrapper; Docker Compose zahteva Docker in dosegljivo Supabase PostgreSQL bazo.
+- Skupni zagon: iz korena `docker compose up --build`; frontend je na `http://localhost:5173`, backend na `http://localhost:8080`. Ustavi z `docker compose down`.
+- Frontend: iz `frontend-fm/` zaženi `npm run lint`, `npm run build` in za brskalniške teste `npm run test:e2e:isolated`.
+- Backend: iz `backend-fm/` zaženi `./mvnw --batch-mode validate` za CI lint in `./mvnw --batch-mode verify` za teste ter preverjanje.
+- Pred oddajo spremembe agent sam zažene relevantni lint in teste; pri spremembi obeh delov zažene preverjanja obeh. Če jih ne more zagnati, navede razlog in neporabljena preverjanja.
+- Ponavljajoče postopke vodi prek skillov v `.agents/skills/`. Za spremembe API-ja uporabi `adding-api-feature`; za načrtovanje testov in preverjanje funkcionalnosti uporabi `feature-verification`.
+- Po spremembi izvorne kode hook samodejno požene ustrezni lint za zaznane spremenjene datoteke. Hook je dodatna povratna informacija; pred oddajo vseeno zaženi zgornje ukaze.
+
+## Varnostne omejitve
+
+- Nikoli ne beri, izpisuj ali committaj `.env`, poverilnic, zasebnih ključev ali drugih skrivnosti. Uporabljaj `.env.example` in okoljske spremenljivke.
+- Brez izrecne potrditve uporabnika ne spreminjaj `.github/workflows/`, migracij v `backend-fm/src/main/resources/db/migration/`, produkcijskih/deploy nastavitev ali konfiguracij skrivnosti.
+- Ne izvajaj `rm -rf`, `git push --force` ali `git push --force-with-lease`. Codexov projektni hook zavrne te ukaze in zaznane posege v zaščitene poti; varovala so dodatna zaščita in ne nadomeščajo pregleda.
+- Omrežje je v projektu privzeto izklopljeno. Zunanje storitve uporabljaj samo prek izrecno nastavljene MCP povezave ali po odobritvi potrebnega dostopa.
+
 ## Samostojna izvedba GitHub opravil
 
-- Ko uporabnik naroči izvedbo opravil z njihovimi številkami, povezavami ali enoličnimi naslovi, sam pridobi njihove podatke iz GitHuba. Repozitorij določi iz Git remote; za ta projekt je `MikeDQG/femto-manage`.
-- Uporabi povezani GitHub vtičnik; če potrebna zmožnost ni na voljo, uporabi prijavljeni GitHub CLI, kadar je na voljo. Preberi celoten opis, komentarje, podopravila, merila sprejemljivosti in povezane odvisnosti. Odpri tudi relevantne povezave na projektno dokumentacijo.
+- Ko uporabnik naroči GitHub issue po številki, povezavi ali naslovu, sam pridobi njegove podatke iz GitHuba. Če je naloga podana kot uporabniška zgodba ali specifikacija v `docs/` in zanjo ni issueja, uporabi to dokumentacijo kot vir zahtev; issue ni pogoj za izvedbo. Repozitorij določi iz Git remote `origin` in ne predpostavljaj imena lastnika.
+- Za GitHub uporabi lokalni MCP, nastavljen v `.codex/config.toml`. Ob prvi uporabi sledi vgrajenemu OAuth postopku. Ne zapisuj žetonov v repozitorij. Če MCP ni dosegljiv, uporabi povezani GitHub vtičnik ali prijavljeni GitHub CLI, kadar je na voljo. Preberi celoten opis, komentarje, podopravila, merila sprejemljivosti in povezane odvisnosti. Odpri tudi relevantne povezave na projektno dokumentacijo.
 - Pred implementacijo primerjaj zahteve z dejanskim stanjem kode. Pri več opravilih določi vrstni red glede na odvisnosti in jih združi po featurejih; za vsak samostojen feature uporabi svojo vejo. Že implementiranih odvisnosti ne implementiraj ponovno.
 - Če zahtevana odvisnost še ni implementirana in ni vključena v naročilo, preveri, ali je nalogo mogoče dokončati v dogovorjenem obsegu. Če ni mogoče, pojasni konkretno manjkajočo odvisnost in pridobi odločitev o razširitvi obsega.
 - Preveri izhodiščno vejo in jo uskladi z oddaljenim repozitorijem brez prepisovanja uporabnikovih sprememb. Novo feature vejo ustvari iz ustrezne posodobljene osnove; kadar uporabnik določi osnovo, upoštevaj njegovo izbiro.
@@ -65,9 +84,9 @@
 - Vsak nov feature razvijaj na svoji veji z imenom `feat/kratko-ime`. Ime naj jasno pove, kateri funkcionalnosti pripada; če je znana številka issue, jo lahko vključiš, na primer `feat/12-prijava`.
 - Pred začetkom preveri trenutno vejo in delovno drevo. Če že delaš na ustrezni veji za nalogo, jo uporabi. Ohrani uporabnikove obstoječe spremembe.
 - Med delom ustvarjaj manjše, smiselno zaključene commite: na primer backend, nato frontend in nato potrebne popravke. Vsak commit naj vsebuje povezano celoto in naj bo ustrezno preverjen.
-- Sporočilo commita naj bo v obliki `[številka GitHub issue] [opravljeno]`, na primer `#12 implemented login API` ali `#12 added login screen`.
-- Veja, commiti in morebitni pull request naj bodo jasno povezani z istim featurejem in pripadajočo nalogo oziroma GitHub issue. V relevantni dokumentaciji in ADR-jih dodaj povezavo na nalogo, kadar je znana.
-- Če številka issue ni znana, je ne izmišljaj. Implementacijo lahko pripraviš, pred commitom pa pridobi manjkajočo številko.
+- Če GitHub issue obstaja, v sporočilu commita navedi njegovo številko, na primer `#12 add login API`. Če issueja ni, uporabi kratek opisni commit, na primer `feat: add personal categories and goals`.
+- Veja, commiti in morebitni pull request naj bodo jasno povezani z istim featurejem in virom zahtev. Za uporabniško zgodbo brez issueja se sklicuj na datoteko v `docs/`; povezave in številke issue ne izmišljaj.
+- Manjkajoče številke issue ne zahtevaj kot pogoja za commit ali pull request, kadar je vir zahtev uporabniška zgodba ali specifikacija v repozitoriju.
 - V commit vključi samo spremembe za trenutno nalogo. Skrivnosti in lokalne konfiguracije, kot je `.env`, ohrani zunaj Git zgodovine.
 
 ## Komentarji in predaja
