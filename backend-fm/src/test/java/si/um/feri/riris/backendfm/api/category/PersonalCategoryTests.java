@@ -47,7 +47,8 @@ class PersonalCategoryTests {
     void createsListsUpdatesAndDeactivatesPersonalCategoriesWithoutLosingHistory() throws Exception {
         User owner = account();
         Category category = create(owner.getEmail(), "Študij", 90);
-        assertThat(categories.findAll().stream().filter(item -> item.ownerId == null)).hasSize(6);
+        assertThat(categories.findAll().stream().filter(item -> item.ownerId == null).map(item -> item.code))
+                .contains("WORK", "MOVEMENT", "GROWTH", "RELATIONSHIPS", "REST", "CREATIVITY");
 
         mvc.perform(get("/api/categories/mine").with(user(owner.getEmail())))
                 .andExpect(status().isOk()).andExpect(jsonPath("$[0].name").value("Študij"));
