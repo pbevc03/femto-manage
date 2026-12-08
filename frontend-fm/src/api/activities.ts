@@ -1,12 +1,12 @@
 import { apiUrl } from './base'
 
-export type CategoryOption = { id: string; code: string; name: string; active: boolean }
+export type CategoryOption = { id: string; code: string; name: string; active: boolean; dailyGoalMinutes: number | null; personal: boolean }
 export type PlaceOption = { id: string; name: string; latitude: number; longitude: number; radiusM: number }
 export type JournalActivity = { id: string; title: string; description?: string; startAt: string; endAt: string; categoryId: string; placeId?: string }
 export type ActivityDetails = JournalActivity & { categoryName: string; placeName?: string; source: string; status: string; createdAt: string; updatedAt: string }
 export type DayActivity = { id: string; title: string; description?: string; categoryId: string; categoryName: string;
   placeId?: string; placeName?: string; startAt: string; endAt: string; segmentStartAt: string; segmentEndAt: string; durationMinutes: number }
-export type CategoryTotal = { categoryId: string; code: string; name: string; minutes: number }
+export type CategoryTotal = { categoryId: string; code: string; name: string; minutes: number; dailyGoalMinutes: number | null }
 export type DailyJournal = { date: string; zone: string; activities: DayActivity[]; totals: CategoryTotal[] }
 export type Overlap = { title: string; startAt: string; endAt: string }
 export type ActivityInput = { title: string; startAt: string | null; endAt: string | null; categoryId: string | null; placeId: string | null; description: string; confirmOverlap: boolean; source?: 'MANUAL' | 'SUGGESTION' | 'AI' }
@@ -55,6 +55,12 @@ export async function request<T>(path: string, body?: unknown, method = body ===
 }
 
 export const getCategories = () => request<CategoryOption[]>('categories')
+export const getOwnCategories = () => request<CategoryOption[]>('categories/mine')
+export const createCategory = (category: { name: string; dailyGoalMinutes: number }) =>
+  request<CategoryOption>('categories', category)
+export const updateCategory = (id: string, category: { name: string; dailyGoalMinutes: number }) =>
+  request<CategoryOption>(`categories/${id}`, category, 'PUT')
+export const deleteCategory = (id: string) => request<void>(`categories/${id}`, undefined, 'DELETE')
 export const getPlaces = () => request<PlaceOption[]>('places')
 export const recognizePlace = (latitude: number, longitude: number) =>
   request<PlaceRecognition>(`places/recognition?latitude=${encodeURIComponent(latitude)}&longitude=${encodeURIComponent(longitude)}`)

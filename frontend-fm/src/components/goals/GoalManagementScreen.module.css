@@ -1,0 +1,24 @@
+.categoryRow {
+  grid-template-columns: 40px minmax(0, 1fr) minmax(0, 1fr) auto;
+}
+
+.actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+}
+
+.actions button {
+  padding: 8px 10px;
+  white-space: nowrap;
+}
+
+@media (max-width: 700px) {
+  .categoryRow {
+    grid-template-columns: 36px minmax(0, 1fr) auto;
+  }
+
+  .actions {
+    grid-column: 2 / 4;
+  }
+}

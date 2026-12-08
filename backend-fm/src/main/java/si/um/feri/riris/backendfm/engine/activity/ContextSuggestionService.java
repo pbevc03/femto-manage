@@ -27,7 +27,7 @@ public class ContextSuggestionService {
     @Transactional(readOnly = true)
     public Result suggest(UUID owner, UUID placeId, Instant start, ZoneId zone) {
         places.get(placeId, owner);
-        var active = categories.findByActiveTrueOrderByName().stream().map(c -> c.id).collect(Collectors.toSet());
+        var active = categories.findAvailableTo(owner).stream().map(c -> c.id).collect(Collectors.toSet());
         int hour = start.atZone(zone).getHour();
         var counts = activities.findByUserIdAndPlaceIdAndStatus(owner, placeId, "CONFIRMED").stream()
                 .filter(a -> a.startAt.atZone(zone).getHour() == hour && active.contains(a.categoryId))

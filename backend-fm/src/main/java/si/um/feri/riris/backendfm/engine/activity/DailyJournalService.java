@@ -34,7 +34,7 @@ public class DailyJournalService {
     public record DayActivity(UUID id, String title, String description, UUID categoryId, String categoryName,
                               UUID placeId, String placeName, Instant startAt, Instant endAt,
                               Instant segmentStartAt, Instant segmentEndAt, long durationMinutes) {}
-    public record CategoryTotal(UUID categoryId, String code, String name, long minutes) {}
+    public record CategoryTotal(UUID categoryId, String code, String name, long minutes, Integer dailyGoalMinutes) {}
     public record Day(LocalDate date, String zone, List<DayActivity> activities, List<CategoryTotal> totals) {}
 
     public Day day(UUID owner, LocalDate date, ZoneId zone) {
@@ -59,9 +59,9 @@ public class DailyJournalService {
                     place == null ? null : place.name, entry.startAt, entry.endAt,
                     segmentStart, segmentEnd, seconds / 60);
         }).toList();
-        List<CategoryTotal> totals = categories.findByActiveTrueOrderByName().stream()
+        List<CategoryTotal> totals = categories.findAvailableTo(owner).stream()
                 .map(category -> new CategoryTotal(category.id, category.code, category.name,
-                        secondsByCategory.getOrDefault(category.id, 0L) / 60))
+                        secondsByCategory.getOrDefault(category.id, 0L) / 60, category.dailyGoalMinutes))
                 .toList();
         return new Day(date, zone.getId(), blocks, totals);
     }
