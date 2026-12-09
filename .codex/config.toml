@@ -11,3 +11,9 @@ args = ["run", "-i", "--rm", "-p", "127.0.0.1:8085:8085", "-e", "GITHUB_OAUTH_CA
 env = { GITHUB_OAUTH_CALLBACK_PORT = "8085" }
 enabled = true
 default_tools_approval_mode = "prompt"
+
+[mcp_servers.femto_manage]
+command = "npm"
+args = ["--prefix", "mcp-server", "run", "start"]
+enabled = true
+default_tools_approval_mode = "prompt"
