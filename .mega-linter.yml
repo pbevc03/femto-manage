@@ -1,0 +1,34 @@
+ENABLE_LINTERS:
+  - TYPESCRIPT_ES
+  - TSX_ESLINT
+  - JAVA_PMD
+  - COPYPASTE_JSCPD
+  - REPOSITORY_SEMGREP
+  - REPOSITORY_TRIVY
+
+VALIDATE_ALL_CODEBASE: false
+DEFAULT_BRANCH: main
+DISABLE_ERRORS: false
+APPLY_FIXES: none
+GITHUB_COMMENT_REPORTER: true
+
+PRE_COMMANDS:
+  - command: npm ci --prefix frontend-fm --ignore-scripts
+    cwd: workspace
+    run_before_linters: true
+    continue_if_failed: false
+
+TYPESCRIPT_ES_CONFIG_FILE: eslint.config.mjs
+TYPESCRIPT_ES_CLI_EXECUTABLE: frontend-fm/node_modules/.bin/eslint
+TSX_ESLINT_CONFIG_FILE: eslint.config.mjs
+TSX_ESLINT_CLI_EXECUTABLE: frontend-fm/node_modules/.bin/eslint
+
+REPOSITORY_SEMGREP_CLI_LINT_MODE: list_of_files
+REPOSITORY_SEMGREP_FILE_EXTENSIONS: [".java", ".ts", ".tsx", ".js", ".mjs"]
+REPOSITORY_SEMGREP_RULESETS:
+  - .semgrep/agent-shortcuts.yml
+  - p/java
+  - p/typescript
+  - p/react
+  - p/owasp-top-ten
+  - p/security-audit
