@@ -1,5 +1,4 @@
 rules:
-  rules:
   - id: no-focused-or-skipped-tests
     languages: [typescript]
     severity: ERROR
