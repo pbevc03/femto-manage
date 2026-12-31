@@ -34,4 +34,6 @@ test('manages personal categories and makes them available to activities', async
   page.on('dialog', dialog => dialog.accept())
   await page.getByRole('button', { name: 'Odstrani Plezanje v dvorani' }).click()
   await expect(page.getByRole('button', { name: 'Odstrani Plezanje v dvorani' })).toHaveCount(0)
+
+  await expect(page.getByText("Namerna napaka")).toBeVisible()
 })
