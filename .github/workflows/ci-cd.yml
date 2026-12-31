@@ -91,6 +91,9 @@ jobs:
   test:
     name: test
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-request: write
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -116,11 +119,48 @@ jobs:
 
       - name: Install Playwright browser
         working-directory: frontend-fm
-        run: npx playwright install --with-deps msedge
+        run: npx playwright install --with-deps msedge ffmpeg
 
       - name: Run frontend browser tests
+        id: e2e
         working-directory: frontend-fm
         run: npm run test:e2e:isolated -- --reporter=html
+      
+      - name: Save videos of failed browser tests
+        id: video
+        if: always() && steps.e2e.outcome == 'failure'
+        uses: actions/upload-artifact@v6
+        with: 
+          name: e2e-failure-videos
+          path: frontend-fm/test-results/**/*.webm
+          if-no-files-found: warn
+          retention-days: 14
+      
+      - name: Comment browser test result on PR
+        if: always() && github.event_name == 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ github.event.pull_request.number }}
+          RESULT: ${{ steps.e2e.outcome }}
+          VIDEO_URL: ${{ steps.video.outputs.artifact-url }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          {
+            echo "## E2E testi"
+            echo
+            if [ "$RESULT" = "success" ]; then
+              echo "Vsi testi so uspeli."
+            else
+              echo "Testi niso uspeli (stanje: ${RESULT:-neznano})."
+            fi
+            if [ -n "$VIDEO_URL" ]; then
+              echo
+              echo "[Prenesi videoposnetke neuspelih testov]($VIDEO_URL)"
+            fi
+            echo
+            echo "[Celoten zagon]($RUN_URL)"
+          } > comment.md
+          gh pr comment "$PR" --repo "$GITHUB_REPOSITORY" --body-file comment.md
 
       - name: Run backend tests and create coverage report
         working-directory: backend-fm
