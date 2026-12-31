@@ -1,0 +1,31 @@
+rules:
+  rules:
+  - id: no-focused-or-skipped-tests
+    languages: [typescript]
+    severity: ERROR
+    message: Test je izoliran ali preskočen.
+    pattern-either:
+      - pattern: test.only(...)
+      - pattern: test.skip(...)
+      - pattern: test.fixme(...)
+      - pattern: test.describe.only(...)
+      - pattern: test.describe.skip(...)
+  - id: no-disabled-java-tests
+    languages: [java]
+    severity: ERROR
+    message: Test je izklopljen z @Disabled.
+    pattern-regex: '@Disabled\b'
+  - id: no-unimplemented-java
+    languages: [java]
+    severity: ERROR
+    message: Nedokončana implementacija.
+    pattern: throw new UnsupportedOperationException(...);
+  - id: no-unimplemented-typescript
+    languages: [typescript]
+    severity: ERROR
+    message: Nedokončana implementacija.
+    patterns:
+      - pattern: throw new Error($MSG)
+      - metavariable-regex:
+          metavariable: $MSG
+          regex: '(?i).*(not implemented|todo|ni implementiran).*'
