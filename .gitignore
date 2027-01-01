@@ -26,3 +26,7 @@ Thumbs.db
 
 ### Editors ###
 .vscode/
+
+### Snyk Agent Scan ###
+agent-scan-mcp.json
+agent-scan-report.md
